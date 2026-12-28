@@ -98,9 +98,26 @@
   @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
   .card:hover{box-shadow:var(--shadow-lg);transform:translateY(-4px);border-color:transparent}
 
-  .card-cover{aspect-ratio:3/4;background:var(--bg2);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
-  .card-cover img{width:100%;height:100%;object-fit:contain;padding:10px;background:var(--bg2)}
+  .card-cover{aspect-ratio:3/4;background:var(--bg2);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;perspective:1000px}
   .card-cover .placeholder-cover{width:75%;height:80%;background:var(--surface);border-radius:4px;box-shadow:var(--shadow-md);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;gap:8px}
+
+  /* ── Buku 3D: sampul dengan punggung, bayangan berlapis, dan putaran saat hover ── */
+  .book3d{position:relative;height:86%;aspect-ratio:2/3;max-width:82%;border-radius:3px 8px 8px 3px;overflow:hidden;background:var(--surface);
+    box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 16px rgba(26,37,64,.18),0 16px 32px rgba(26,37,64,.10);
+    transform-origin:left center;transition:transform .45s cubic-bezier(.2,.7,.3,1),box-shadow .45s ease;will-change:transform}
+  .book3d::before{content:"";position:absolute;inset:0 auto 0 0;width:9px;z-index:2;pointer-events:none;
+    background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.18) 45%,rgba(0,0,0,.10))}
+  .book3d::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+    background:linear-gradient(115deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.16) 50%,rgba(255,255,255,0) 60%);
+    background-size:250% 100%;background-position:120% 0;transition:background-position .7s ease}
+  .book3d img{display:block;width:100%;height:100%;object-fit:cover;padding:0;background:none}
+  .book3d .placeholder-cover,.book3d .modal-cover-placeholder{width:100%;height:100%;border-radius:0;box-shadow:none;aspect-ratio:auto}
+  .card:hover .book3d{transform:rotateY(-16deg) translateX(4px) translateY(-3px);
+    box-shadow:0 2px 4px rgba(0,0,0,.08),0 16px 28px rgba(26,37,64,.24),0 28px 48px rgba(26,37,64,.12)}
+  .card:hover .book3d::after{background-position:-20% 0}
+  .book3d--lg{height:auto;width:100%;max-width:100%;border-radius:4px 10px 10px 4px;transform-origin:center;transition:transform .2s ease-out,box-shadow .3s ease}
+  .book3d--lg::before{width:12px}
+  @media(prefers-reduced-motion:reduce){.book3d,.book3d::after{transition:none}.card:hover .book3d{transform:none}}
   .placeholder-cover .ph-title{font-family:var(--serif);font-size:.76rem;font-weight:700;color:var(--accent);line-height:1.3}
   .placeholder-cover .ph-author{font-size:.6rem;color:var(--muted)}
   .card-badges{position:absolute;top:9px;left:9px;display:flex;flex-direction:column;gap:4px;z-index:2}
@@ -198,8 +215,9 @@
 
   /* Layout dua kolom: gambar | info */
   .modal-inner{display:grid;grid-template-columns:200px 1fr}
-  .modal-cover-col{background:var(--bg2);display:flex;align-items:center;justify-content:center;padding:24px 16px;min-height:320px}
+  .modal-cover-col{background:var(--bg2);display:flex;align-items:center;justify-content:center;padding:24px 16px;min-height:320px;perspective:900px}
   .modal-cover-col img{width:100%;height:auto;max-height:340px;object-fit:contain;border-radius:6px;box-shadow:var(--shadow-lg)}
+  .modal-cover-col .book3d img{max-height:none;object-fit:cover;border-radius:0;box-shadow:none}
   .modal-cover-placeholder{width:100%;aspect-ratio:3/4;background:var(--surface);border-radius:8px;box-shadow:var(--shadow-md);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;gap:8px}
   .modal-cover-placeholder .ph-title{font-family:var(--serif);font-size:.8rem;font-weight:700;color:var(--accent);line-height:1.3}
   .modal-cover-placeholder .ph-author{font-size:.65rem;color:var(--muted)}
@@ -230,6 +248,8 @@
     .modal-inner{grid-template-columns:1fr}
     .modal-cover-col{padding:20px;min-height:auto}
     .modal-cover-col img{max-height:220px}
+    .modal-cover-col .book3d--lg{width:auto;height:220px}
+    .modal-cover-col .book3d img{max-height:none}
     .modal-info-col{padding:16px 18px 20px;max-height:none}
     .detail-specs{grid-template-columns:1fr 1fr}
   }
@@ -567,6 +587,23 @@ function renderFilters(){
   ).join('');
 }
 
+// Sampul di modal ikut miring mengikuti kursor (efek 3D), kembali datar saat kursor keluar
+function bindBookTilt(col){
+  if (col.__tilt || !window.matchMedia('(hover:hover)').matches) return;
+  col.__tilt = true;
+  col.addEventListener('mousemove', e => {
+    const bk = col.querySelector('.book3d'); if (!bk) return;
+    const r = col.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    bk.style.transform = `rotateY(${x * 22}deg) rotateX(${-y * 14}deg)`;
+    bk.style.boxShadow = `${-x * 18}px ${14 - y * 10}px 34px rgba(26,37,64,.28)`;
+  });
+  col.addEventListener('mouseleave', () => {
+    const bk = col.querySelector('.book3d'); if (!bk) return;
+    bk.style.transform = ''; bk.style.boxShadow = '';
+  });
+}
+
 function cardHTML(b, i, opts={}){
   const dp = b.discount>0 ? disc(b.price,b.discount) : null;
   const waMsg = encodeURIComponent(`Halo Penerbit Alinea, saya ingin memesan buku:\n*${b.title}*\n\nMohon informasi ketersediaan dan cara pemesanannya. Terima kasih.`);
@@ -582,9 +619,9 @@ function cardHTML(b, i, opts={}){
   return `
   <div class="card" data-slug="${slug}" ${animDelay}>
     <div class="card-cover${b.coming_soon?' coming-soon':''}">
-      ${b.cover_image
+      <div class="book3d">${b.cover_image
         ? `<img src="${esc(b.cover_image)}" alt="${esc(b.title)}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=placeholder-cover><div class=ph-title>${esc(b.title).replace(/'/g,"&#39;")}</div><div class=ph-author>${esc(b.author).replace(/'/g,"&#39;")}</div></div>'">`
-        : `<div class="placeholder-cover"><div class="ph-title">${esc(b.title)}</div><div class="ph-author">${esc(b.author)}</div></div>`}
+        : `<div class="placeholder-cover"><div class="ph-title">${esc(b.title)}</div><div class="ph-author">${esc(b.author)}</div></div>`}</div>
       <div class="card-badges">
         ${labelBadge}
         ${b.is_new?'<span class="card-badge badge-new">Baru</span>':''}
@@ -756,11 +793,12 @@ function openModal(slugOrId){
   // ── Cover col ──
   const coverCol = document.getElementById('modalCoverCol');
   if (b.cover_image) {
-    coverCol.innerHTML = `<img src="${esc(b.cover_image)}" alt="${esc(b.title)}"
-      onerror="this.parentElement.innerHTML='<div class=modal-cover-placeholder><div class=ph-title>${esc(b.title).replace(/'/g,"&#39;")}</div><div class=ph-author>${esc(b.author).replace(/'/g,"&#39;")}</div></div>'">`;
+    coverCol.innerHTML = `<div class="book3d book3d--lg"><img src="${esc(b.cover_image)}" alt="${esc(b.title)}"
+      onerror="this.parentElement.innerHTML='<div class=modal-cover-placeholder><div class=ph-title>${esc(b.title).replace(/'/g,"&#39;")}</div><div class=ph-author>${esc(b.author).replace(/'/g,"&#39;")}</div></div>'"></div>`;
   } else {
-    coverCol.innerHTML = `<div class="modal-cover-placeholder"><div class="ph-title">${esc(b.title)}</div><div class="ph-author">${esc(b.author)}</div></div>`;
+    coverCol.innerHTML = `<div class="book3d book3d--lg"><div class="modal-cover-placeholder"><div class="ph-title">${esc(b.title)}</div><div class="ph-author">${esc(b.author)}</div></div></div>`;
   }
+  bindBookTilt(coverCol);
 
   // ── Badge label ──
   const labelHTML = b.label === 'Best Seller'
