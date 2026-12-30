@@ -601,6 +601,9 @@ function renderFilters(){
 }
 
 // Thumbnail WebP ringan (covers/thumb/*.webp) untuk kartu; sampul asli tetap dipakai di modal
+// Nomor versi sampul: naikkan setiap kali file sampul lama diganti, supaya browser tidak memakai salinan lama
+const COVER_V='20261230';
+function cv(u){ return /cdn\.jsdelivr\.net/.test(u||'') ? u+(u.includes('?')?'&':'?')+'v='+COVER_V : u; }
 function thumbUrl(u){
   return /\/covers\/[^/]+\.(jpe?g|png|webp)$/i.test(u||'') && !/\/covers\/thumb\//.test(u)
     ? u.replace('/covers/', '/covers/thumb/').replace(/\.(jpe?g|png|webp)$/i, '.webp') : u;
@@ -649,7 +652,7 @@ function cardHTML(b, i, opts={}){
   <div class="card" data-slug="${slug}" ${animDelay}>
     <div class="card-cover${b.coming_soon?' coming-soon':''}">
       <div class="book3d">${b.cover_image
-        ? `<img src="${esc(thumbUrl(b.cover_image))}" data-orig="${esc(b.cover_image)}" data-ph="placeholder-cover" data-title="${esc(b.title)}" data-author="${esc(b.author)}" alt="${esc(b.title)}" width="320" height="480" loading="${i<4?'eager':'lazy'}" decoding="async" onerror="coverFail(this)">`
+        ? `<img src="${esc(cv(thumbUrl(b.cover_image)))}" data-orig="${esc(cv(b.cover_image))}" data-ph="placeholder-cover" data-title="${esc(b.title)}" data-author="${esc(b.author)}" alt="${esc(b.title)}" width="320" height="480" loading="${i<4?'eager':'lazy'}" decoding="async" onerror="coverFail(this)">`
         : `<div class="placeholder-cover"><div class="ph-title">${esc(b.title)}</div><div class="ph-author">${esc(b.author)}</div></div>`}</div>
       <div class="card-badges">
         ${labelBadge}
@@ -822,7 +825,7 @@ function openModal(slugOrId){
   // ── Cover col ──
   const coverCol = document.getElementById('modalCoverCol');
   if (b.cover_image) {
-    coverCol.innerHTML = `<div class="book3d book3d--lg"><img src="${esc(b.cover_image)}" data-ph="modal-cover-placeholder" data-title="${esc(b.title)}" data-author="${esc(b.author)}" alt="${esc(b.title)}" onerror="coverFail(this)"></div>`;
+    coverCol.innerHTML = `<div class="book3d book3d--lg"><img src="${esc(cv(b.cover_image))}" data-ph="modal-cover-placeholder" data-title="${esc(b.title)}" data-author="${esc(b.author)}" alt="${esc(b.title)}" onerror="coverFail(this)"></div>`;
   } else {
     coverCol.innerHTML = `<div class="book3d book3d--lg"><div class="modal-cover-placeholder"><div class="ph-title">${esc(b.title)}</div><div class="ph-author">${esc(b.author)}</div></div></div>`;
   }
