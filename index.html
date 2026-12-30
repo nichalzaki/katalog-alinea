@@ -8,6 +8,8 @@
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://script.google.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -587,6 +589,22 @@ function renderFilters(){
   ).join('');
 }
 
+// Thumbnail WebP ringan (covers/thumb/*.webp) untuk kartu; sampul asli tetap dipakai di modal
+function thumbUrl(u){
+  return /\/covers\/[^/]+\.(jpe?g|png|webp)$/i.test(u||'') && !/\/covers\/thumb\//.test(u)
+    ? u.replace('/covers/', '/covers/thumb/').replace(/\.(jpe?g|png|webp)$/i, '.webp') : u;
+}
+// Kalau thumbnail belum ada, pakai sampul asli; kalau sampul asli juga gagal, tampilkan placeholder
+function coverFail(img){
+  if (img.dataset.orig && img.src !== img.dataset.orig && !img.dataset.tried) {
+    img.dataset.tried = '1'; img.src = img.dataset.orig; return;
+  }
+  const d = document.createElement('div'); d.className = img.dataset.ph || 'placeholder-cover';
+  const t = document.createElement('div'); t.className = 'ph-title'; t.textContent = img.dataset.title || '';
+  const a = document.createElement('div'); a.className = 'ph-author'; a.textContent = img.dataset.author || '';
+  d.append(t, a); img.replaceWith(d);
+}
+
 // Sampul di modal ikut miring mengikuti kursor (efek 3D), kembali datar saat kursor keluar
 function bindBookTilt(col){
   if (col.__tilt || !window.matchMedia('(hover:hover)').matches) return;
@@ -620,7 +638,7 @@ function cardHTML(b, i, opts={}){
   <div class="card" data-slug="${slug}" ${animDelay}>
     <div class="card-cover${b.coming_soon?' coming-soon':''}">
       <div class="book3d">${b.cover_image
-        ? `<img src="${esc(b.cover_image)}" alt="${esc(b.title)}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=placeholder-cover><div class=ph-title>${esc(b.title).replace(/'/g,"&#39;")}</div><div class=ph-author>${esc(b.author).replace(/'/g,"&#39;")}</div></div>'">`
+        ? `<img src="${esc(thumbUrl(b.cover_image))}" data-orig="${esc(b.cover_image)}" data-ph="placeholder-cover" data-title="${esc(b.title)}" data-author="${esc(b.author)}" alt="${esc(b.title)}" width="320" height="480" loading="${i<4?'eager':'lazy'}" decoding="async" onerror="coverFail(this)">`
         : `<div class="placeholder-cover"><div class="ph-title">${esc(b.title)}</div><div class="ph-author">${esc(b.author)}</div></div>`}</div>
       <div class="card-badges">
         ${labelBadge}
@@ -793,8 +811,7 @@ function openModal(slugOrId){
   // ── Cover col ──
   const coverCol = document.getElementById('modalCoverCol');
   if (b.cover_image) {
-    coverCol.innerHTML = `<div class="book3d book3d--lg"><img src="${esc(b.cover_image)}" alt="${esc(b.title)}"
-      onerror="this.parentElement.innerHTML='<div class=modal-cover-placeholder><div class=ph-title>${esc(b.title).replace(/'/g,"&#39;")}</div><div class=ph-author>${esc(b.author).replace(/'/g,"&#39;")}</div></div>'"></div>`;
+    coverCol.innerHTML = `<div class="book3d book3d--lg"><img src="${esc(b.cover_image)}" data-ph="modal-cover-placeholder" data-title="${esc(b.title)}" data-author="${esc(b.author)}" alt="${esc(b.title)}" onerror="coverFail(this)"></div>`;
   } else {
     coverCol.innerHTML = `<div class="book3d book3d--lg"><div class="modal-cover-placeholder"><div class="ph-title">${esc(b.title)}</div><div class="ph-author">${esc(b.author)}</div></div></div>`;
   }
