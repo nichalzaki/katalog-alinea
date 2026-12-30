@@ -5,6 +5,7 @@ thumbnail lebih baru dari aslinya dilewati. Dijalankan otomatis oleh GitHub Acti
 """
 import os, sys
 from PIL import Image, ImageOps
+from to_srgb import to_srgb
 
 SRC, DST, WIDTH, QUALITY = 'covers', 'covers/thumb', 480, 76
 os.makedirs(DST, exist_ok=True)
@@ -22,7 +23,7 @@ for name in sorted(os.listdir(SRC)):
             bg = Image.new('RGB', im.size, 'white')
             im = im.convert('RGBA'); bg.paste(im, mask=im.split()[-1]); im = bg
         else:
-            im = im.convert('RGB')
+            im = to_srgb(im)
         if im.width > WIDTH:
             im = im.resize((WIDTH, round(im.height * WIDTH / im.width)), Image.LANCZOS)
         im.save(dst, 'WEBP', quality=QUALITY, method=6)
