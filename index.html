@@ -4,13 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Penerbit Alinea — Katalog Buku</title>
+<meta name="description" content="Katalog buku terbitan Penerbit Alinea (Alinea Media Dipantara): buku akademik, keislaman, sains, dan pendidikan. Pesan langsung lewat Shopee atau WhatsApp.">
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://script.google.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Inter:wght@400;500;600;700&display=swap"></noscript>
 <style>
   :root {
     --bg: #f6f4f0;
@@ -19,7 +22,7 @@
     --ink: #111111;
     --mid: #444444;
     --muted: #777777;
-    --faint: #aaaaaa;
+    --faint: #6f6f6f;
     --border: #ddd8cf;
     --accent: #2c3e6b;
     --alight: #edf1f8;
@@ -126,7 +129,7 @@
   .card-badge{font-size:.65rem;font-weight:700;padding:2px 9px;border-radius:50px;letter-spacing:.03em}
   .badge-bestseller{background:#DC2626;color:#fff}
   .badge-rekomendasi{background:#6D28D9;color:#fff}
-  .badge-new{background:#FFF3E0;color:#E65100}
+  .badge-new{background:#FFF3E0;color:#A33A00}
   .badge-coming-soon{background:#EDE9FE;color:#6D28D9;width:26px;height:26px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.58rem;line-height:1;text-align:center}
   .badge-discount{background:#DC2626;color:#fff}
   .card-cover.coming-soon::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.08);z-index:1}
@@ -199,9 +202,11 @@
 
   /* SKELETON */
   .skeleton-card{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);overflow:hidden}
-  .skeleton-cover{aspect-ratio:3/4;background:linear-gradient(90deg,#ede9e4 25%,#e0dbd4 50%,#ede9e4 75%);background-size:200% 100%;animation:shimmer 1.5s infinite}
+  .skeleton-cover{aspect-ratio:3/4;background:#e7e3dc;animation:skPulse 1.4s ease-in-out infinite}
   .skeleton-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px}
-  .skeleton-line{height:11px;border-radius:6px;background:linear-gradient(90deg,#ede9e4 25%,#e0dbd4 50%,#ede9e4 75%);background-size:200% 100%;animation:shimmer 1.5s infinite}
+  .skeleton-line{height:11px;border-radius:6px;background:#e7e3dc;animation:skPulse 1.4s ease-in-out infinite}
+  .skeleton-body{min-height:150px}
+  @keyframes skPulse{0%,100%{opacity:1}50%{opacity:.55}}
   .skeleton-line.short{width:60%}.skeleton-line.medium{width:80%}
   @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
@@ -354,18 +359,19 @@
 <header>
   <div class="header-inner">
     <a href="/" class="brand">
-      <img src="logo.svg" alt="Penerbit Alinea" class="brand-logo"
+      <img src="logo.svg" alt="Penerbit Alinea" class="brand-logo" width="120" height="36"
            onload="this.nextElementSibling.style.display='none'"
            onerror="this.src='logo.png';this.onload=function(){this.nextElementSibling.style.display='none'};this.onerror=function(){this.style.display='none'}">
       <div class="brand-text"><h1>Penerbit Alinea</h1></div>
     </a>
     <div class="search-box">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input type="text" id="searchInput" placeholder="Cari judul, penulis, atau ISBN...">
+      <input type="search" id="searchInput" aria-label="Cari buku" placeholder="Cari judul, penulis, atau ISBN...">
     </div>
   </div>
 </header>
 
+<main id="konten">
 <div class="announcement-bar" id="announcementBar">
   <div class="announcement-inner" id="announcementInner">
     <span class="announcement-icon" id="announcementIcon"></span>
@@ -377,13 +383,13 @@
 <div class="toolbar">
   <div class="toolbar-row">
     <div class="toolbar-left">
-      <span class="filter-label">Kategori:</span>
+      <label class="filter-label" for="categorySelect">Kategori:</label>
       <select class="filter-select" id="categorySelect"></select>
     </div>
     <div class="toolbar-right">
       <span class="result-count" id="bookCount"></span>
       <span class="toolbar-divider-v"></span>
-      <span class="sort-label">Urutkan:</span>
+      <label class="sort-label" for="sortSelect">Urutkan:</label>
       <select class="sort-select" id="sortSelect">
         <option value="terbaru">Terbaru</option>
         <option value="terlama">Terlama</option>
@@ -410,7 +416,7 @@
 <hr class="section-divider" id="dividerFeatured" style="display:none">
 
 <!-- ── SECTION BUKU TERBARU ── -->
-<div id="sectionRecent" class="section-block" style="display:none;margin-top:20px">
+<div id="sectionRecent" class="section-block" style="margin-top:20px">
   <div class="section-header">
     <span class="section-title">Buku Terbaru</span>
     <span class="section-subtitle">8 judul terbaru</span>
@@ -418,11 +424,11 @@
   <div class="recent-grid" id="recentGrid"></div>
 </div>
 
-<hr class="section-divider" id="dividerRecent" style="display:none">
+<hr class="section-divider" id="dividerRecent">
 
 <!-- ── GRID UTAMA ── -->
 <div class="catalog">
-  <div id="mainSectionHeader" style="display:none;padding-bottom:14px">
+  <div id="mainSectionHeader" style="padding-bottom:14px">
     <div class="section-header" style="margin-bottom:0">
       <span class="section-title">Semua Buku</span>
     </div>
@@ -434,6 +440,8 @@
   </div>
   <div id="paginationWrap" class="pagination-wrap" style="display:none"></div>
 </div>
+
+</main>
 
 <!-- MODAL -->
 <div class="modal-overlay" id="modalOverlay">
@@ -559,7 +567,7 @@ function partitionBooks(){
 }
 
 function showSkeleton(){
-  document.getElementById('grid').innerHTML = Array(PER_PAGE).fill(0).map(()=>`
+  const sk = n => Array(n).fill(0).map(()=>`
     <div class="skeleton-card">
       <div class="skeleton-cover"></div>
       <div class="skeleton-body">
@@ -569,6 +577,9 @@ function showSkeleton(){
         <div class="skeleton-line short"></div>
       </div>
     </div>`).join('');
+  // Kerangka dipasang di tempat yang sama dengan isi aslinya, supaya halaman tidak "melompat" saat data masuk
+  document.getElementById('recentGrid').innerHTML = sk(RECENT_COUNT);
+  document.getElementById('grid').innerHTML = sk(8);
 }
 
 function renderAnnouncement(){
@@ -921,6 +932,7 @@ fetch(API_URL)
     if(hash) openModal(hash);
   })
   .catch(err=>{
+    hideSections();
     document.getElementById('grid').innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:#c00;"><p>Gagal memuat data buku.</p><small>${err.message}</small></div>`;
   });
 </script>
