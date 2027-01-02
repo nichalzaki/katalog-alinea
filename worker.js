@@ -115,7 +115,9 @@ async function bookPage(request, env, ctx, url) {
   const title = `${b.title} — Penerbit Alinea`;
   const desc = describe(b);
   const canonical = bookUrl(b);
-  const img = ogImage(b);
+  let img = ogImage(b);
+  // Kalau file sampulnya belum ada di repo, pakai gambar pratinjau umum
+  if (img && !(await env.ASSETS.fetch(new Request(img, { method: 'HEAD' }))).ok) img = null;
   const price = finalPrice(b);
 
   const ld = {
@@ -172,7 +174,7 @@ async function bookPage(request, env, ctx, url) {
   ].filter(Boolean).join('\n');
 
   const html = stripHomeHead(base).replace('<!--HEAD-->', head)
-    .replace('<main id="konten">', '<main id="konten">\n' + bookPanel(b, price));
+    .replace('<main id="konten">', '<main id="konten">\n' + bookPanel(b, price, !!img));
 
   return new Response(html, {
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' },
@@ -185,8 +187,8 @@ function stripHomeHead(html) {
     .replace(/<!--SEO-HOME-->[\s\S]*?<!--\/SEO-HOME-->/, '<!--HEAD-->');
 }
 
-function bookPanel(b, price) {
-  const cover = coverSrc(b);
+function bookPanel(b, price, hasCover) {
+  const cover = hasCover ? coverSrc(b) : null;
   const spec = [
     b.category && ['Kategori', b.category],
     b.author && ['Penulis', b.author],
