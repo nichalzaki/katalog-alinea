@@ -8,14 +8,18 @@ from PIL import Image, ImageOps
 from to_srgb import to_srgb
 
 SRC, DST, WIDTH, QUALITY = 'covers', 'covers/thumb', 480, 76
-os.makedirs(DST, exist_ok=True)
+# Gambar pratinjau tautan (WhatsApp, Facebook, dll.): JPG 600 px, ringan
+OG_DST, OG_WIDTH, OG_QUALITY = 'covers/og', 600, 80
+os.makedirs(DST, exist_ok=True); os.makedirs(OG_DST, exist_ok=True)
 made = 0
 for name in sorted(os.listdir(SRC)):
     if not name.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')):
         continue
     src = os.path.join(SRC, name)
     dst = os.path.join(DST, os.path.splitext(name)[0] + '.webp')
-    if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src):
+    og = os.path.join(OG_DST, os.path.splitext(name)[0] + '.jpg')
+    fresh = lambda p: os.path.exists(p) and os.path.getmtime(p) >= os.path.getmtime(src)
+    if fresh(dst) and fresh(og):
         continue
     try:
         im = ImageOps.exif_transpose(Image.open(src))
@@ -24,6 +28,8 @@ for name in sorted(os.listdir(SRC)):
             im = im.convert('RGBA'); bg.paste(im, mask=im.split()[-1]); im = bg
         else:
             im = to_srgb(im)
+        o = im.resize((OG_WIDTH, round(im.height * OG_WIDTH / im.width)), Image.LANCZOS) if im.width > OG_WIDTH else im
+        o.save(og, 'JPEG', quality=OG_QUALITY, optimize=True, progressive=True)
         if im.width > WIDTH:
             im = im.resize((WIDTH, round(im.height * WIDTH / im.width)), Image.LANCZOS)
         im.save(dst, 'WEBP', quality=QUALITY, method=6)

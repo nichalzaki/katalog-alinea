@@ -3,11 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Penerbit Alinea — Katalog Buku</title>
+<script>
+// Tautan lama katalog.penerbitalinea.com/#slug-buku → /buku/slug-buku/
+(function(){var h=decodeURIComponent(location.hash.slice(1));if(location.pathname==='/'&&(/^[a-z0-9]+(-[a-z0-9]+)+$/i.test(h)||/^\d+$/.test(h)))location.replace('/buku/'+encodeURIComponent(h)+'/');})();
+</script>
+<!--SEO-HOME-->
+<title>Katalog Buku Penerbit Alinea — Buku Akademik, Keislaman, Sains, dan Pendidikan</title>
 <meta name="description" content="Katalog buku terbitan Penerbit Alinea (Alinea Media Dipantara): buku akademik, keislaman, sains, dan pendidikan. Pesan langsung lewat Shopee atau WhatsApp.">
-<link rel="icon" type="image/x-icon" href="favicon.ico">
-<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="canonical" href="https://katalog.penerbitalinea.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Penerbit Alinea">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Katalog Buku Penerbit Alinea">
+<meta property="og:description" content="Buku akademik, keislaman, sains, dan pendidikan terbitan Penerbit Alinea. Pesan lewat Shopee atau WhatsApp.">
+<meta property="og:url" content="https://katalog.penerbitalinea.com/">
+<meta property="og:image" content="https://katalog.penerbitalinea.com/og-default.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://katalog.penerbitalinea.com/og-default.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://penerbitalinea.com/#org","name":"Penerbit Alinea","legalName":"CV. Alinea Media Dipantara","url":"https://penerbitalinea.com/","logo":"https://katalog.penerbitalinea.com/favicon.png","sameAs":["https://shopee.co.id/penerbitalinea"]},{"@type":"WebSite","name":"Katalog Buku Penerbit Alinea","url":"https://katalog.penerbitalinea.com/","inLanguage":"id","publisher":{"@id":"https://penerbitalinea.com/#org"},"potentialAction":{"@type":"SearchAction","target":"https://katalog.penerbitalinea.com/?q={search_term_string}","query-input":"required name=search_term_string"}}]}</script>
+<!--/SEO-HOME-->
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://script.google.com" crossorigin>
@@ -352,6 +371,28 @@
     .toolbar{padding:12px 16px}
     .announcement-bar{padding:8px 16px}
   }
+
+  a.card-title{text-decoration:none}
+  /* ── Halaman per buku (/buku/slug/) ── */
+  .book-page{max-width:var(--max);margin:22px auto 0;padding:0 24px}
+  .book-page--missing p{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 20px;color:var(--muted)}
+  .book-crumbs{font-size:.8rem;color:var(--muted);margin-bottom:14px;display:flex;flex-wrap:wrap;gap:6px}
+  .book-crumbs a{color:var(--accent);text-decoration:none}.book-crumbs a:hover{text-decoration:underline}
+  .book-crumbs span:last-child{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60ch}
+  .book-page-grid{display:grid;grid-template-columns:minmax(200px,300px) 1fr;gap:36px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:28px}
+  .book-page-cover img{width:100%;height:auto;display:block}
+  .book-page-nocover{aspect-ratio:2/3;background:var(--accent);color:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;font-family:var(--serif);font-size:1.2rem}
+  .book-page-info h1{font-family:var(--serif);font-size:1.7rem;line-height:1.25;color:var(--ink);margin:4px 0 8px}
+  .book-page-author{color:var(--muted);margin:0 0 12px}
+  .book-page-badge{display:inline-block;background:#FFF3E0;color:#A33A00;font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:20px}
+  .book-page-price{font-size:1.35rem;font-weight:700;color:var(--accent);margin:0 0 14px}.book-page-price s{font-size:.9rem;color:var(--faint);font-weight:400;margin-left:6px}
+  .book-page-spec{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 18px;margin:0 0 18px;padding:14px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+  .book-page-spec dt{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.book-page-spec dd{margin:2px 0 0;font-size:.9rem;color:var(--ink)}
+  .book-page-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}.book-page-buttons .btn-shop{flex:0 0 auto;padding:10px 18px}
+  .btn-wa{background:#25D366;color:#fff}
+  .book-page-desc p{line-height:1.7;margin:0 0 12px;color:var(--ink)}
+  .book-page-more{font-family:var(--serif);font-size:1.2rem;margin:34px 0 0;color:var(--ink)}
+  @media (max-width:700px){.book-page-grid{grid-template-columns:1fr;padding:18px;gap:20px}.book-page-cover{max-width:220px;margin:0 auto}.book-page-info h1{font-size:1.35rem}}
 </style>
 </head>
 <body>
@@ -359,7 +400,7 @@
 <header>
   <div class="header-inner">
     <a href="/" class="brand">
-      <img src="logo.svg" alt="Penerbit Alinea" class="brand-logo" width="120" height="36"
+      <img src="/logo.svg" alt="Penerbit Alinea" class="brand-logo" width="120" height="36"
            onload="this.nextElementSibling.style.display='none'"
            onerror="this.src='logo.png';this.onload=function(){this.nextElementSibling.style.display='none'};this.onerror=function(){this.style.display='none'}">
       <div class="brand-text"><h1>Penerbit Alinea</h1></div>
@@ -663,7 +704,7 @@ function cardHTML(b, i, opts={}){
     </div>
     <div class="card-body">
       <div class="card-category">${esc(b.category)}</div>
-      <div class="card-title">${esc(b.title)}</div>
+      <a class="card-title" href="/buku/${slug}/" onclick="event.preventDefault()">${esc(b.title)}</a>
       <div class="card-author">${esc(b.author)}</div>
       <div class="card-meta">
         ${b.pages?`<span>${b.pages} hal</span>`:''}
@@ -820,7 +861,7 @@ function openModal(slugOrId){
 
   const dp      = b.discount>0 ? disc(b.price,b.discount) : null;
   const waMsg   = encodeURIComponent(`Halo Penerbit Alinea, saya ingin memesan buku:\n*${b.title}*\n\nMohon informasi ketersediaan dan cara pemesanannya. Terima kasih.`);
-  const shareUrl = `${location.origin}${location.pathname}#${b.slug||b.id}`;
+  const shareUrl = `${location.origin}/buku/${encodeURIComponent(b.slug||b.id)}/`;
 
   // ── Cover col ──
   const coverCol = document.getElementById('modalCoverCol');
@@ -870,14 +911,16 @@ function openModal(slugOrId){
   overlay.classList.add('active');
   overlay.scrollTop = 0;
   document.body.style.overflow = 'hidden';
-  history.pushState(null,'',`#${b.slug||b.id}`);
+  if (location.pathname !== `/buku/${b.slug||b.id}/`) history.pushState({modal:1},'',`/buku/${encodeURIComponent(b.slug||b.id)}/`);
 }
 
-function closeModal(){
+function closeModal(fromHistory){
   document.getElementById('modalOverlay').classList.remove('active');
   document.body.style.overflow = '';
-  history.pushState(null,'',location.pathname);
+  if (fromHistory !== true && location.pathname+location.search !== PAGE_BASE) history.pushState(null,'',PAGE_BASE);
 }
+// Tombol "kembali" di browser menutup modal
+window.addEventListener('popstate',()=>{ if(document.getElementById('modalOverlay').classList.contains('active')) closeModal(true); });
 
 function copyLink(url){
   navigator.clipboard.writeText(url).then(()=>{
@@ -922,8 +965,15 @@ document.getElementById('modalOverlay').addEventListener('click',e=>{ if(e.targe
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
 
 // INIT
+// Alamat halaman saat dibuka, untuk kembali setelah modal ditutup
+const PAGE_BASE = location.pathname + location.search;
 showSkeleton();
 renderAnnouncement();
+(function(){
+  const p = new URLSearchParams(location.search);
+  if (p.get('q')) document.getElementById('searchInput').value = p.get('q');
+  if (p.get('kategori')) activeCategory = p.get('kategori');
+})();
 
 fetch(API_URL)
   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
@@ -931,8 +981,7 @@ fetch(API_URL)
     books = data.books || data || [];
     renderFilters();
     renderGrid(true);
-    const hash = location.hash.slice(1);
-    if(hash) openModal(hash);
+    if (activeCategory !== 'Semua') document.getElementById('categorySelect').value = activeCategory;
   })
   .catch(err=>{
     hideSections();

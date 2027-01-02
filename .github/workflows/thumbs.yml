@@ -6,6 +6,7 @@ on:
     paths:
       - 'covers/**'
       - '!covers/thumb/**'
+      - '!covers/og/**'
   workflow_dispatch:
 
 permissions:
@@ -25,5 +26,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898+github-actions[bot]@users.noreply.github.com"
-          git add covers/thumb
+          git add covers/thumb covers/og
           git diff --cached --quiet || (git commit -m "Thumbnail sampul otomatis" && git push)

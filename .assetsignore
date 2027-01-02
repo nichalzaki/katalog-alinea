@@ -1,0 +1,9 @@
+.git
+.github
+tools
+worker.js
+wrangler.jsonc
+lama-produk.json
+README.md
+node_modules
+.wrangler
