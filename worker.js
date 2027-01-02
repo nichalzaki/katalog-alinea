@@ -78,16 +78,18 @@ function describe(b) {
 }
 
 // Sampul pratinjau (JPG 600 px di covers/og/) untuk WhatsApp, Facebook, dll.
-function ogImage(b) {
-  const u = b.cover_image || '';
-  if (!/cdn\.jsdelivr\.net\/.+\/covers\/[^/]+\.(jpe?g|png|webp)$/i.test(u)) return null;
-  return u.replace('/covers/', '/covers/og/').replace(/\.(jpe?g|png|webp)$/i, '.jpg');
+// Nama file sampul dari URL jsDelivr di data; file-nya sendiri ikut tersaji di katalog.penerbitalinea.com/covers/
+function coverName(b) {
+  const m = String(b.cover_image || '').match(/\/covers\/([^/?#]+)\.(jpe?g|png|webp)$/i);
+  return m ? m[1].replace(/,/g, '%2C') : null;
 }
-
+function ogImage(b) {
+  const n = coverName(b);
+  return n ? `${SITE}/covers/og/${n}.jpg` : null;
+}
 function coverSrc(b) {
-  const u = b.cover_image || '';
-  if (!/cdn\.jsdelivr\.net/.test(u)) return null;
-  return u.replace('/covers/', '/covers/thumb/').replace(/\.(jpe?g|png|webp)$/i, '.webp');
+  const n = coverName(b);
+  return n ? `/covers/thumb/${n}.webp` : null;
 }
 
 /* ───────── Halaman buku ───────── */

@@ -28,7 +28,6 @@
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
@@ -644,7 +643,11 @@ function renderFilters(){
 // Thumbnail WebP ringan (covers/thumb/*.webp) untuk kartu; sampul asli tetap dipakai di modal
 // Nomor versi sampul: naikkan setiap kali file sampul lama diganti, supaya browser tidak memakai salinan lama
 const COVER_V='20261230';
-function cv(u){ return /cdn\.jsdelivr\.net/.test(u||'') ? u+(u.includes('?')?'&':'?')+'v='+COVER_V : u; }
+// Sampul disajikan langsung dari server katalog (Cloudflare), bukan jsDelivr, karena jsDelivr membatasi ukuran repo 50 MB
+function cv(u){
+  const m = String(u||'').match(/^https:\/\/cdn\.jsdelivr\.net\/gh\/nichalzaki\/katalog-alinea@[^/]+(\/covers\/[^?#]+)/);
+  return m ? m[1].replace(/,/g,'%2C') + '?v=' + COVER_V : u;
+}
 function thumbUrl(u){
   return /\/covers\/[^/]+\.(jpe?g|png|webp)$/i.test(u||'') && !/\/covers\/thumb\//.test(u)
     ? u.replace('/covers/', '/covers/thumb/').replace(/\.(jpe?g|png|webp)$/i, '.webp') : u;
